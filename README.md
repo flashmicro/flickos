@@ -92,6 +92,7 @@
 | **fd-find** | Debian 13 源内 | 命令名是 `fdfind`（`fd` 与 fdutils 冲突），要 `fd` 自己加别名 |
 
 - 三者的包名都在 `config/package-lists/enhanced.list.chroot`，`0010-sanity` 钩子里也登记了，缺包会在构建早期报错。
+- **Bennu 的已知限制**：缩略图解码助手 `bennu-decoder` 链接 Ubuntu 的 `libjpeg.so.8`，Debian 13 没有这个 soname，所以走它的图片/视频缩略预览会退化；浏览、标签页/双栏、文本·Markdown·压缩包·PDF 预览、网络位置等不受影响。详见 [`packages/bennu/README.md`](packages/bennu/README.md)。
 - Bennu 与 ncdu 都不在 Debian 源，各自在 `packages/bennu`、`packages/ncdu` 里打成 deb；上游二进制/静态包**在构建时下载**（GitHub Actions 的 runner 上跑，不占本机流量），校验和固定，取到一次缓存在 `packages/.cache/`。细节见两份 README。
 - 默认文件管理器仍是 Thunar（FlickOS 原有，压缩包右键菜单等集成都在它上面）；要用 Bennu 当默认，在「设置 → 默认程序」里把「文件夹」改成 Bennu。
 

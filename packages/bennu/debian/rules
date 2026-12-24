@@ -47,6 +47,16 @@ override_dh_auto_install: $(BENNU_CACHE)/$(BENNU_TARBALL)
 	mkdir -p debian/bennu
 	tar -xf $< -C debian/bennu --strip-components=1
 
+# dpkg-shlibdeps gets the two programs (bennu, bennu-portal) and skips the
+# private helpers under /usr/lib/bennu: bennu-decoder links Ubuntu's
+# libjpeg.so.8 and libdav1d.so.7, and Debian 13 ships libjpeg.so.62 instead
+# (Debian has no libjpeg-turbo8 at all). Nothing the package Depends on could
+# satisfy that, and dpkg-shlibdeps aborts the build on it. Consequence: the
+# decoder helper cannot load on FlickOS, so image/video thumbnails that use it
+# fall back (text, archives, PDF and the rest of the window are unaffected).
+override_dh_shlibdeps:
+	dh_shlibdeps -X/usr/lib/bennu
+
 # Nothing else stages a -dbgsym package into the image and the apt repository
 # (packages/build.sh installs every .deb it produces), and the binaries are
 # already stripped by upstream. FlickOS's other binary packages do the same.

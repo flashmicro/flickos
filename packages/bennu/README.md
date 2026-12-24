@@ -18,20 +18,38 @@ Depends: libacl1, libasound2t64, libdav1d7, libfontconfig1, libglib2.0-0t64,
 ```
 
 `libjpeg-turbo8` 是 **Ubuntu 的包名**，Debian 13 trixie 里不存在（Debian 用
-`libjpeg62-turbo`）。而 `objdump -p` 显示两个可执行文件根本没有链接 libjpeg：
+`libjpeg62-turbo`）。实测三个层面：
+
+| 二进制 | 最高 GLIBC | libjpeg / libdav1d |
+|---|---|---|
+| `/usr/bin/bennu` | 2.39 | 不链接 |
+| `/usr/bin/bennu-portal` | 2.39 | 不链接 |
+| `/usr/lib/bennu/bennu-searchd` | 2.39 | 不链接 |
+| `/usr/lib/bennu/bennu-confine` | 2.34 | 不链接 |
+| `/usr/lib/bennu/bennu-decoder` | 2.34 | **链接 `libjpeg.so.8` + `libdav1d.so.7`** |
+
+也就是说：主程序和 portal 在 Debian 13 上没问题（trixie 的 glibc 2.41 > 2.39），
+但**缩略图解码助手 `bennu-decoder` 链接的是 Ubuntu 的 `libjpeg.so.8`**（Debian 只有
+`libjpeg.so.62`），Debian 里没有任何包能提供这个 soname。第一次 CI 构建就是在这里挂的：
 
 ```
-libasound.so.2  libgio-2.0.so.0  libgobject-2.0.so.0  libglib-2.0.so.0
-libacl.so.1     libgcc_s.so.1    libm.so.6            libc.so.6      （最高 GLIBC_2.39）
+dpkg-shlibdeps: error: cannot find library libjpeg.so.8 needed by
+    debian/bennu/usr/lib/bennu/bennu-decoder
+dh_shlibdeps: error: Aborting due to earlier error
 ```
 
-也就是说：直接 `apt install` 上游 .deb 会在 Debian 13 上报缺依赖装不上，而这个依赖
-是假的。所以本包用 `dh_shlibdeps` 按二进制实际链接生成 Depends，只手工补
-`wl-clipboard`、`xdg-utils` 两个它当程序调用的助手。
+当前处理：`debian/rules` 里 `dh_shlibdeps -X/usr/lib/bennu` 跳过这三个私有助手，
+`Depends` 只按两个主程序的实际链接生成（libasound2t64、libglib2.0-0t64、libacl1、
+libc6、libgcc-s1）。代价是**走 decoder 的图片/视频缩略预览会退化**，其它功能（浏览、
+标签页、双栏、文本/Markdown/压缩包/PDF 预览、网络位置、批量重命名等）不受影响。
+
+想彻底修好有两条路，都要单独验证：把 decoder 去掉，或在 CI 里从源码编译 Bennu
+（trixie 的 rustc + crates.io，链接 Debian 自己的 libjpeg62-turbo）。
 
 ## 与上游的差异（只有这两点）
 
-1. `Depends` 按实际链接库生成（见上）；
+1. `Depends` 按两个主程序的实际链接库生成，`/usr/lib/bennu/bennu-decoder` 因
+   Ubuntu 专有的 `libjpeg.so.8` 被排除在 shlibdeps 之外（见上）；
 2. `bennu-search.service`（索引后台守护，自限 640 MB）**装了但不给新账号开机自启**，
    遵循 FlickOS「不替用户跑后台」的惯例。想用全文索引：`systemctl --user enable
    --now bennu-search.service`。没启用时，当前目录搜索会退化为本地扫描（上游行为）。

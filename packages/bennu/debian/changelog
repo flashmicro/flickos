@@ -1,3 +1,15 @@
+bennu (0.6.1+flickos2) trixie; urgency=medium
+
+  * dh_shlibdeps skips the private helpers: bennu-decoder links Ubuntu's
+    libjpeg.so.8 / libdav1d.so.7, which Debian 13 does not have, and
+    dpkg-shlibdeps aborted the build ("cannot find library libjpeg.so.8").
+    The two programs' Depends are still generated from their own linking.
+  * Correction to 0.6.1+flickos1: it is not only the Depends that name
+    libjpeg-turbo8, bennu-decoder really does link libjpeg.so.8. Image and
+    video thumbnails that go through it degrade; everything else works.
+
+ -- FlickOS 中文定制版 <flashmicro@users.noreply.github.com>  Thu, 24 Dec 2026 10:52:00 +0800
+
 bennu (0.6.1+flickos1) trixie; urgency=medium
 
   * Repackage upstream's prebuilt 0.6.1 x86_64 release (SHA-256 pinned in
