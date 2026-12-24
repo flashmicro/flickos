@@ -20,6 +20,15 @@ ziplyn: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.43' not found
 `cpui`/`cpui-desktop`/`cpui-notify`，没有 GTK、没有 WebKit、没有 Node，编译期只需要几个 `-dev` 包
 （`libfontconfig1-dev libdbus-1-dev libxkbcommon-dev libx11-dev libwayland-dev`）。
 
+在 trixie 容器里编出来的 1.0.9 实测结果（CI 日志里那一步会打印）：
+
+```
+GLIBC_2.34  GLIBC_2.35  GLIBC_2.39          ← 最高 2.39，FlickOS 的 2.41 满足
+NEEDED  libbz2.so.1.0  libstdc++.so.6  libgcc_s.so.1  libm.so.6  libc.so.6
+```
+
+所以 `Depends` 里那几项是照这份 NEEDED 清单写的，不是猜的。
+
 ## 编译和 ISO 构建是分开的
 
 要求：**重编 GUI 不能拖慢 ISO 构建**。所以拆成两条流水线：
