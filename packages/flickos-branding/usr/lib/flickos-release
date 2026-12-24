@@ -10,6 +10,7 @@
 #   Moving to a new Debian release: docs/06-ci-and-releases.md.
 # Bump FLICKOS_VERSION for each FlickOS release.
 # History: 1.0-1.1 were based on Ubuntu 20.04/LXLE; 2.0 is based on Debian 13.
+# 2.3.1 = 本 fork 的「增强版」：2.3 + Bennu 文件管理器、fd-find、ncdu 2.9.1。
 FLICKOS_NAME="FlickOS"
-FLICKOS_VERSION="2.3"
+FLICKOS_VERSION="2.3.1"
 FLICKOS_DEBIAN="trixie"
