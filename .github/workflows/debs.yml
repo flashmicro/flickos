@@ -1,0 +1,108 @@
+name: Extra debs
+
+# 把「增强版」后加的那几个软件单独打出来，做成可直接 dpkg -i 的 deb。
+#
+# 存在的理由：ISO 里的这些包只存在于构建 chroot 里（live-build 装完就把 deb 丢在
+# 构建机上，ISO 的 /pool 只放安装器要用的系统包），所以想要单个 deb 只能重打。
+# 这里只打增强版新增的 5 个自建包 + 1 个 Debian 包，不碰仓库里其余几十个包，
+# 全程在 debian:trixie 容器里编，glibc 2.41 基线，和 ISO 里的是同一套构建条件。
+#
+# 触发：推 tag（debs-v*）。workflow_dispatch 只认默认分支，增强版分支上用它看不到。
+
+on:
+  push:
+    tags: ['debs-v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "release tag（例如 debs-v2.3.3）"
+        required: true
+        default: "debs-v2.3.3"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: build extra debs (trixie)
+    runs-on: ubuntu-latest
+    container:
+      image: debian:trixie
+    steps:
+      - name: 安装构建工具
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            git ca-certificates wget curl dpkg-dev debhelper build-essential cmake
+
+      - uses: actions/checkout@v4
+
+      - name: 逐个打包（只打增强版新增的）
+        run: |
+          set -eux
+          out="$PWD/extra-debs"
+          mkdir -p "$out" work
+          for p in bennu ncdu ziplark ziplyn libjpeg8; do
+            echo "==> $p"
+            cp -r "packages/$p" "work/$p"
+            ( cd "work/$p" && DEB_BUILD_OPTIONS=nocheck dpkg-buildpackage -us -uc -b )
+            cp work/*.deb "$out"/
+            rm -f work/*.deb
+          done
+          # fd-find 是 Debian 自己的包，直接从 trixie 源里取同一份二进制
+          ( cd "$out" && apt-get download fd-find )
+          ls -lh "$out"
+
+      - name: 生成校验和与清单
+        run: |
+          set -eux
+          cd extra-debs
+          sha256sum *.deb > SHA256SUMS
+          { echo "# FlickOS 增强版 · 可单独安装的 deb"; echo;
+            printf '%-42s %-10s %s\n' "文件" "版本" "说明";
+            for d in *.deb; do
+              printf '%-42s %-10s %s\n' "$d" \
+                "$(dpkg-deb -f "$d" Version)" "$(dpkg-deb -f "$d" Package)";
+            done; } > PACKAGES.txt
+          cat PACKAGES.txt SHA256SUMS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extra-debs
+          path: |
+            extra-debs/*.deb
+            extra-debs/SHA256SUMS
+            extra-debs/PACKAGES.txt
+          if-no-files-found: error
+
+      - name: 发 release（仅 tag 触发）
+        if: startsWith(github.ref, 'refs/tags/debs-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: 增强版可单独安装的 deb（${{ github.ref_name }}）
+          body: |
+            FlickOS「增强版」后加的几个软件，单独打成 deb，可在任意 Debian 13 (trixie) 系桌面上
+            `sudo apt install ./xxx.deb` 安装。全部在 debian:trixie 容器里构建，glibc 2.41 基线。
+
+            | deb | 内容 |
+            |---|---|
+            | `bennu` | Bennu 文件管理器 0.6.1（重打包上游 x86_64 二进制；依赖已按 Debian 13 修正） |
+            | `libjpeg8` | 用 libjpeg-turbo 3.2.2 源码编的 `libjpeg.so.8`（`-DWITH_JPEG8=1`），给 bennu 的缩略图助手用；与 `libjpeg62-turbo` 并存 |
+            | `ncdu` | ncdu 2.9.1（上游 Zig 版静态二进制） |
+            | `ziplark` | ZIPLYN 命令行 `ziplark` + `ziplark-mcp` 1.0.9 |
+            | `ziplyn` | ZIPLYN 图形界面 1.0.9（本仓库在 trixie 容器里从源码重编，上游包要 glibc 2.43 跑不了） |
+            | `fd-find` | Debian 13 源内的 fd（命令名 `fdfind`），为方便一起给 |
+
+            安装顺序无所谓，apt 会自己解依赖；只想修 Bennu 缩略图就装 `libjpeg8`：
+
+            ```
+            sudo apt install ./libjpeg8_*.deb
+            ```
+
+            校验：`sha256sum -c SHA256SUMS`
+          files: |
+            extra-debs/*.deb
+            extra-debs/SHA256SUMS
+            extra-debs/PACKAGES.txt
+          fail_on_unmatched_files: true
