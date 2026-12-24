@@ -22,9 +22,9 @@ BENNU_TARBALL  = bennu-$(BENNU_VERSION)-x86_64.tar.xz
 BENNU_SHA256   = a0bfd1b5ce8915c1f640c05b728b2103e8e1a41cbefb98bb3fe15f31632d7441
 BENNU_URL      = https://github.com/nsjsv/Bennu/releases/download/v$(BENNU_VERSION)/$(BENNU_TARBALL)
 
-# packages/build.sh wipes packages/.build on every run, so the ~17 MB tarball
-# is cached next to it and only downloaded when the checksum it is filed under
-# changes. .gitignore keeps the cache out of the repository.
+# The download happens at build time — in GitHub Actions (iso.yml installs
+# wget) — and is cached in packages/.cache, so a workstation with a metered
+# connection never fetches it twice.
 BENNU_CACHE    = $(CURDIR)/../.cache
 
 %:
@@ -36,7 +36,7 @@ override_dh_auto_configure override_dh_auto_build override_dh_auto_test:
 
 $(BENNU_CACHE)/$(BENNU_TARBALL):
 	mkdir -p $(BENNU_CACHE)
-	curl -fsSL --retry 3 --retry-delay 2 -o $@.part $(BENNU_URL)
+	wget -q --tries=3 --timeout=120 -O $@.part $(BENNU_URL)
 	echo "$(BENNU_SHA256)  $@.part" | sha256sum -c -
 	mv $@.part $@
 

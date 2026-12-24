@@ -1,0 +1,15 @@
+ncdu (2.9.1+flickos1) trixie; urgency=medium
+
+  * Repackage upstream's static x86-64 build of ncdu 2.9.1 (SHA-256 pinned in
+    debian/rules) so FlickOS 增强版 ships the Zig rewrite instead of the 1.22
+    C version Debian 13 has: trixie carries no zig compiler to build it.
+  * Statically linked, so the package has no library dependencies.
+
+ -- FlickOS 中文定制版 <flashmicro@users.noreply.github.com>  Thu, 24 Dec 2026 10:40:00 +0800
+
+ncdu (2.9.1) trixie; urgency=medium
+
+  * Initial packaging from https://dev.yorhel.nl/download/.
+  * Upstream: MIT, Copyright (c) 2007-2025 Yoran Heling.
+
+ -- FlickOS 中文定制版 <flashmicro@users.noreply.github.com>  Thu, 24 Dec 2026 10:35:00 +0800

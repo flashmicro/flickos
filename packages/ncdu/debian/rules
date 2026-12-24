@@ -1,0 +1,57 @@
+#!/usr/bin/make -f
+# ncdu 2.9.1, repackaged from upstream's static Linux build.
+#
+# Why a prebuilt binary: ncdu 2.x is written in Zig and Debian 13 (trixie) has
+# no zig compiler, so the archive's ncdu (1.22, the C version) is the newest one
+# apt can install. Upstream publishes a static x86-64 binary for exactly this
+# case — "download, extract and run" — so the image gets 2.9.1 with no extra
+# runtime packages at all.
+#
+# Why 2.9.1 and not 2.9.2: the static builds on dev.yorhel.nl lag the Zig
+# source release by one version (2.9.2 has a source tarball only; the
+# -linux-x86_64 binaries are 2.9.1).
+#
+# The tarball holds a single file, `ncdu`, with no directory prefix.
+#
+# The download happens at build time: in GitHub Actions (iso.yml installs
+# wget and works on GitHub's bandwidth), not on a workstation with a metered
+# connection. Once fetched it is cached in packages/.cache and reused.
+
+export DH_VERBOSE = 1
+
+NCDU_VERSION  = 2.9.1
+NCDU_FILE     = ncdu-$(NCDU_VERSION)-linux-x86_64.tar.gz
+NCDU_SHA256   = 0c6c84b3f763c33baa051c8327f0e736f46f33a8cc061bb951d24517a8c5d73e
+NCDU_URL      = https://dev.yorhel.nl/download/$(NCDU_FILE)
+
+# packages/build.sh wipes packages/.build on every run, so the cache lives
+# next to it; .gitignore keeps it out of the repository.
+NCDU_CACHE    = $(CURDIR)/../.cache
+
+%:
+	dh $@
+
+override_dh_auto_configure override_dh_auto_build override_dh_auto_test:
+	@echo "ncdu: static prebuilt binary, nothing to build"
+
+$(NCDU_CACHE)/$(NCDU_FILE):
+	mkdir -p $(NCDU_CACHE)
+	wget -q --tries=3 --timeout=60 -O $@.part $(NCDU_URL)
+	echo "$(NCDU_SHA256)  $@.part" | sha256sum -c -
+	mv $@.part $@
+
+override_dh_auto_install: $(NCDU_CACHE)/$(NCDU_FILE)
+	rm -rf debian/ncdu
+	install -d debian/ncdu/usr/bin
+	tar -xzf $< -C debian/ncdu/usr/bin
+	chmod 0755 debian/ncdu/usr/bin/ncdu
+
+# The binary is statically linked: dpkg-shlibdeps has no NEEDED entries to
+# work from, and the package needs no library dependency.
+override_dh_shlibdeps:
+	@echo "ncdu: statically linked, no shlibs"
+
+# Nothing else stages a -dbgsym package (packages/build.sh installs every .deb
+# it produces); the binary is already stripped by upstream.
+override_dh_strip:
+	dh_strip --no-automatic-dbgsym

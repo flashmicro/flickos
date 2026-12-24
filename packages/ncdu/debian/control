@@ -1,0 +1,24 @@
+Source: ncdu
+Section: utils
+Priority: optional
+Maintainer: FlickOS 中文定制版 <flashmicro@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: ncdu
+Architecture: amd64
+# Upstream ships this binary statically linked, so there is nothing for
+# dh_shlibdeps to resolve (see debian/rules).
+Depends: ${misc:Depends}
+Description: NCurses disk usage viewer (upstream static build, 2.9.1)
+ ncdu shows how much disk space each directory and file takes, in a curses
+ interface you can walk with the arrow keys, with deletion straight from the
+ list. The 2.x series is a rewrite in Zig: faster scans and a smaller memory
+ footprint than the C version Debian 13 ships (1.22).
+ .
+ This package repacks upstream's own static x86-64 build from
+ <https://dev.yorhel.nl/download/> rather than compiling the Zig sources:
+ Debian 13 has no zig compiler, and the static binary needs no runtime
+ dependencies at all. See README.md in this directory for the pinned
+ checksum and how to move to a new version.

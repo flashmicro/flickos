@@ -6,11 +6,10 @@
 #   因为 fd 会和 fdutils 的 /usr/bin/fd 冲突。想直接敲 fd，自己加个别名即可：
 #   echo "alias fd=fdfind" >> ~/.bashrc
 #
-# ncdu：Debian 13 trixie 源里是 1.22（源码核对 sources.debian.org，1.22-1 是最新
-#   的一版）。上游 author 2026 年 3 月去世后分成两条线：官方 2.x 用 Zig 写（现
-#   2.9.2，dev.yorhel.nl），社区维护的 1.x 分支到 1.24.1。想在镜像里带 2.9.2 /
-#   1.24.1 就得自己编译（2.x 要 zig 工具链，trixie 没有），不属于「apt 里加一行」
-#   的范围，所以这里先按源内 1.22 装。要升级再说一声，走 packages/ 里单独打包。
+# ncdu：不用源内的 1.22（C 版），改由 packages/ncdu 重打包上游官网的静态二进制
+#   2.9.1（Zig 版，静态链接、零库依赖）。2.x 需要 zig 工具链，trixie 没有，所以
+#   编译不现实；官网静态包正好是“下载即用”。官网静态二进制最高就是 2.9.1，
+#   2.9.2 只有源码。这里仍按名字列 ncdu，让 apt 选到本地 2.9.1（版本号高于 1.22）。
 #
 # bennu：不在 Debian 源，由 packages/bennu 构建成本地 deb，build.sh 会把它放进
 #   config/packages.chroot，构建时一起装进镜像；这里列出是为了让
