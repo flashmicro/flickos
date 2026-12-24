@@ -1,0 +1,34 @@
+Source: ziplyn
+Section: utils
+Priority: optional
+Maintainer: FlickOS 中文定制版 <flashmicro@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: ziplyn
+Architecture: amd64
+# Upstream's own Depends, plus what the binary actually links. dh_shlibdeps is
+# skipped (see debian/rules) because the deb we repack is built by our own
+# GitHub Actions workflow in a trixie container, not here.
+Depends: curl,
+         xdg-utils,
+         shared-mime-info,
+         hicolor-icon-theme,
+         libfontconfig1,
+         libdbus-1-3,
+         libxkbcommon0,
+         libc6,
+         ${misc:Depends}
+Recommends: p7zip-full
+Description: Native archive manager with in-place previews (ZIPLYN GUI)
+ ZIPLYN is a desktop archive manager written in pure Rust with its own CPU
+ renderer: no WebView, no GTK, no Electron runtime. It opens ZIP, 7z, RAR/RAR5,
+ TAR.*, ISO, DEB, RPM, CAB, CPIO and XAR/PKG archives, previews text, images and
+ hex dumps without extracting, greps inside archives and diffs across formats.
+ .
+ This package is the GUI (the companion CLI ships as ziplark). It is built from
+ upstream's sources by .github/workflows/ziplyn-gui.yml inside a Debian 13
+ container, because upstream's own Linux binaries ask for GLIBC_2.43 and
+ FlickOS ships glibc 2.41 — they would not start. The ISO build only downloads
+ and repacks that result, so a GUI rebuild never slows down an ISO build.

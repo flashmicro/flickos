@@ -1,0 +1,18 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: libjpeg-turbo
+Source: https://github.com/libjpeg-turbo/libjpeg-turbo
+
+Files: *
+Copyright: 1991-2020 Thomas G. Lane, Guido Vollbeding (Independent JPEG Group)
+           1998-2025 The libjpeg-turbo Project
+License: IJG, BSD-3-Clause and zlib
+ This package is built from libjpeg-turbo, which is covered by three licences:
+ the IJG licence (the libjpeg code base), a BSD-3-Clause style licence and the
+ zlib licence (the SIMD and TurboJPEG parts). The full texts are in the source
+ tree's LICENSE.md, README.ijg and LICENSE.md sections.
+ .
+ Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the above copyright notice and this
+ permission notice are retained.
+ .
+ This software is provided "as is", without warranty of any kind.

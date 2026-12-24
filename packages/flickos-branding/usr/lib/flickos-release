@@ -13,5 +13,5 @@
 # 2.3.1 = 本 fork 的「增强版」：2.3 + Bennu 文件管理器、fd-find、ncdu 2.9.1。
 # 2.3.2 = 2.3.1 + ziplark（ZIPLYN 的命令行）。
 FLICKOS_NAME="FlickOS"
-FLICKOS_VERSION="2.3.2"
+FLICKOS_VERSION="2.3.3"
 FLICKOS_DEBIAN="trixie"

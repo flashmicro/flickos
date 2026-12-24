@@ -47,3 +47,6 @@ packages/flickos-theme/build/
 CLAUDE.md
 AGENTS.md
 .claude/
+
+# libjpeg8: downloaded source + cmake build tree (packages/libjpeg8/debian/rules)
+packages/libjpeg8/.ljt/

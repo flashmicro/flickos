@@ -1,0 +1,15 @@
+ziplyn (1.0.9+flickos1) trixie; urgency=medium
+
+  * Repackage the deb built by .github/workflows/ziplyn-gui.yml from ZIPLYN
+    1.0.9 sources in a trixie container (SHA-256 pinned in debian/rules), so the
+    GUI loads on glibc 2.41: upstream's own binary requires GLIBC_2.43.
+  * GUI only; the command line ships as ziplark.
+
+ -- FlickOS 中文定制版 <flashmicro@users.noreply.github.com>  Thu, 24 Dec 2026 11:30:00 +0800
+
+ziplyn (1.0.9) trixie; urgency=medium
+
+  * Initial packaging from https://github.com/Astral-Yang/ziplyn.
+  * Upstream: see /usr/share/doc/ziplyn/LICENSE and NOTICE.
+
+ -- FlickOS 中文定制版 <flashmicro@users.noreply.github.com>  Thu, 24 Dec 2026 11:25:00 +0800

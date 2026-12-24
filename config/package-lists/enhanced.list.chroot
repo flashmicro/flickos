@@ -21,3 +21,10 @@ fd-find
 ncdu
 bennu
 ziplark
+ziplyn
+
+# libjpeg8：不是 Debian 的包，由 packages/libjpeg8 用 libjpeg-turbo 源码加
+#   -DWITH_JPEG8=1 编出 libjpeg.so.8（Debian 13 只有 libjpeg.so.62）。Bennu 的
+#   私有助手 bennu-decoder 要 libjpeg.so.8 + libdav1d.so.7，装了这个缩略图才
+#   真的能解码；它和 libjpeg62-turbo 并存，不替换任何东西。
+libjpeg8

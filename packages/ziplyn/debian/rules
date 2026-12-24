@@ -1,0 +1,54 @@
+#!/usr/bin/make -f
+# ZIPLYN's GUI, repackaged from the deb our own GUI workflow builds.
+#
+# Why not upstream's ziplyn_*_amd64.deb: it is built on ubuntu-latest and wants
+# GLIBC_2.43, while Debian 13 (trixie) ships glibc 2.41 — the binary does not
+# load there at all ("version `GLIBC_2.43' not found"). Upstream's release also
+# never publishes a .deb built against trixie's glibc.
+#
+# So .github/workflows/ziplyn-gui.yml compiles crates/ziplyn-desktop from
+# upstream's sources inside a debian:trixie container and attaches the .deb to a
+# release tagged ziplyn-v<版本> in this repository. That build is independent of
+# ISO builds: a new ZIPLYN version costs one GUI run, not one ISO rebuild.
+#
+# This package therefore only downloads that deb (fixed URL + SHA-256), unpacks
+# its payload and repackages it, which keeps the ISO build fast and keeps the
+# image reproducible against a pinned artifact.
+#
+# The download happens at build time — in GitHub Actions, on the runner's
+# bandwidth — and is cached in packages/.cache afterwards.
+
+export DH_VERBOSE = 1
+
+ZIPLYN_VERSION = 1.0.9
+ZIPLYN_DEB     = ziplyn_$(ZIPLYN_VERSION)_amd64.deb
+ZIPLYN_SHA256  = 0000000000000000000000000000000000000000000000000000000000000000
+ZIPLYN_URL     = https://github.com/flashmicro/flickos/releases/download/ziplyn-v$(ZIPLYN_VERSION)/$(ZIPLYN_DEB)
+
+ZIPLYN_CACHE   = $(CURDIR)/../.cache
+
+%:
+	dh $@
+
+override_dh_auto_configure override_dh_auto_build override_dh_auto_test:
+	@echo "ziplyn: prebuilt deb from the GUI workflow, nothing to build"
+
+$(ZIPLYN_CACHE)/$(ZIPLYN_DEB):
+	mkdir -p $(ZIPLYN_CACHE)
+	wget -q --tries=3 --timeout=120 -O $@.part $(ZIPLYN_URL)
+	echo "$(ZIPLYN_SHA256)  $@.part" | sha256sum -c -
+	mv $@.part $@
+
+override_dh_auto_install: $(ZIPLYN_CACHE)/$(ZIPLYN_DEB)
+	rm -rf debian/ziplyn
+	mkdir -p debian/ziplyn
+	dpkg-deb -x $< debian/ziplyn
+
+# The payload comes out of an already-built deb, so there is nothing for
+# dpkg-shlibdeps to resolve here (the libraries it needs are not installed in
+# the ISO build container either); debian/control lists them explicitly.
+override_dh_shlibdeps:
+	@echo "ziplyn: repacked from a prebuilt deb, shlibdeps declared by hand"
+
+override_dh_strip:
+	dh_strip --no-automatic-dbgsym

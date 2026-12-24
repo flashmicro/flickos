@@ -1,0 +1,89 @@
+#!/usr/bin/make -f
+# libjpeg.so.8 for Debian 13, built from libjpeg-turbo's own sources.
+#
+# Why this exists: Bennu's private helper /usr/lib/bennu/bennu-decoder is linked
+# against libjpeg.so.8 and libdav1d.so.7 (it is the Ubuntu build). Debian 13 has
+# no libjpeg.so.8 anywhere: libjpeg-turbo replaced the old libjpeg long ago and
+# the archive now only carries SONAME libjpeg.so.62 (package libjpeg62-turbo),
+# while the Ubuntu name for the 8-ABI build, libjpeg-turbo8, does not exist in
+# Debian at all. dpkg-shlibdeps therefore aborted the bennu build
+# ("cannot find library libjpeg.so.8 needed by .../bennu-decoder").
+#
+# libjpeg-turbo still supports that ABI on purpose: -DWITH_JPEG8=1 sets
+# JPEG_LIB_VERSION to 80 and the SONAME back to libjpeg.so.8 (see
+# CMakeLists.txt). This package builds exactly that and installs it *beside*
+# libjpeg.so.62, so nothing already on the system changes its behaviour;
+# programs asking for .so.8 simply find it.
+#
+# -DWITH_SIMD=0: the SIMD paths want nasm/yasm, which the ISO build container
+# does not have. Scalar code is slower but this library exists for one helper's
+# thumbnails, not for bulk transcoding; it also keeps the build under a minute
+# and needs no extra tool in the runner.
+#
+# Nothing but the shared library is installed: libjpeg-turbo's install rules
+# would also drop cjpeg/djpeg/jpegtran/wrjpgcom into /usr/bin and clash with
+# libjpeg62-turbo-bin.
+#
+# The download happens at build time — in GitHub Actions, on the runner's
+# bandwidth — and is cached in packages/.cache afterwards.
+
+export DH_VERBOSE = 1
+
+LJT_VERSION    = 3.2.2
+LJT_TARBALL    = libjpeg-turbo-$(LJT_VERSION).tar.gz
+LJT_SHA256     = 6d47c2b56790451c118a7a5d6a905c7a0f0ca51ba7adeaf5321f576d95ed385a
+LJT_URL        = https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/$(LJT_VERSION)/$(LJT_TARBALL)
+
+LJT_CACHE      = $(CURDIR)/../.cache
+# packages/build.sh wipes packages/.build, so the source and the build tree live
+# here; .gitignore keeps them out of the repository.
+LJT_WORK       = $(CURDIR)/.ljt
+LJT_MULTIARCH  = usr/lib/x86_64-linux-gnu
+
+%:
+	dh $@
+
+$(LJT_CACHE)/$(LJT_TARBALL):
+	mkdir -p $(LJT_CACHE)
+	wget -q --tries=3 --timeout=120 -O $@.part $(LJT_URL)
+	echo "$(LJT_SHA256)  $@.part" | sha256sum -c -
+	mv $@.part $@
+
+override_dh_auto_configure: $(LJT_CACHE)/$(LJT_TARBALL)
+	rm -rf $(LJT_WORK)
+	mkdir -p $(LJT_WORK)/src
+	tar -xzf $< -C $(LJT_WORK)/src --strip-components=1
+	cmake -S $(LJT_WORK)/src -B $(LJT_WORK)/obj \
+	  -DCMAKE_BUILD_TYPE=Release \
+	  -DCMAKE_INSTALL_PREFIX=/usr \
+	  -DCMAKE_INSTALL_LIBDIR=$(LJT_MULTIARCH) \
+	  -DWITH_JPEG8=1 \
+	  -DWITH_SIMD=0 \
+	  -DENABLE_SHARED=1 \
+	  -DENABLE_STATIC=0 \
+	  -DWITH_TURBOJPEG=0 \
+	  -DWITH_JPEG7=0 \
+	  -DWITH_12BIT=0
+
+override_dh_auto_build:
+	cmake --build $(LJT_WORK)/obj -j$$(nproc 2>/dev/null || echo 2)
+
+override_dh_auto_test:
+	@echo "libjpeg8: upstream test suite skipped (not part of a distro build)"
+
+override_dh_auto_install:
+	rm -rf debian/libjpeg8
+	install -d debian/libjpeg8/$(LJT_MULTIARCH)
+	set -e; \
+	  real=$$(cd $(LJT_WORK)/obj && ls libjpeg.so.8.*.* | head -1); \
+	  cp -a $(LJT_WORK)/obj/$$real debian/libjpeg8/$(LJT_MULTIARCH)/$$real; \
+	  ln -s $$real debian/libjpeg8/$(LJT_MULTIARCH)/libjpeg.so.8
+
+# The SONAME is libjpeg.so.8, so dh_makeshlibs writes "libjpeg8 8
+# libjpeg.so.8 (>= ...)" by itself; nothing to add.
+#
+# Binary packages come from dh_strip with automatic -dbgsym unless suppressed,
+# and packages/build.sh installs every .deb it finds — so keep it off, like the
+# other binary packages in this repository.
+override_dh_strip:
+	dh_strip --no-automatic-dbgsym

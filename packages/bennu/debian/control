@@ -10,13 +10,20 @@ Package: bennu
 Architecture: amd64
 # Upstream ships binaries only (Rust/Iced), so ${shlibs:Depends} comes from
 # dh_shlibdeps reading them: libasound2t64, libglib2.0-0t64, libacl1, libc6,
-# libgcc-s1. Upstream's own .deb also names libjpeg-turbo8, an Ubuntu-only
-# name that does not exist in Debian 13 — and neither binary links libjpeg —
-# so installing their .deb on FlickOS fails on a dependency that is not real.
+# libgcc-s1. Upstream's own .deb instead names libjpeg-turbo8, an Ubuntu-only
+# package name that does not exist in Debian 13.
 # wl-clipboard and xdg-utils are the two helpers Bennu runs as programs
 # (clipboard, "open with").
+#
+# libjpeg8 and libdav1d7 are spelled out by hand: they belong to the private
+# helper /usr/lib/bennu/bennu-decoder, which dh_shlibdeps skips (see
+# debian/rules), and they are what makes image and video thumbnails work.
+# libjpeg8 is not a Debian package at all — packages/libjpeg8 in this repository
+# builds libjpeg-turbo with the pre-turbo 8 ABI to provide libjpeg.so.8.
 Depends: wl-clipboard,
          xdg-utils,
+         libjpeg8,
+         libdav1d7,
          ${shlibs:Depends},
          ${misc:Depends}
 # The --apt-recommends false image installs none of these; they are what the

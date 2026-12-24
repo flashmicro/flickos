@@ -1,0 +1,17 @@
+libjpeg8 (3.2.2+abi8+flickos1) trixie; urgency=medium
+
+  * Build libjpeg-turbo 3.2.2 with -DWITH_JPEG8=1 (SHA-256 pinned in
+    debian/rules) so Debian 13 gains the libjpeg.so.8 SONAME that Bennu's
+    prebuilt bennu-decoder helper asks for. Installed beside libjpeg.so.62,
+    replacing nothing.
+  * Scalar build (-DWITH_SIMD=0, no nasm in the ISO build container); only the
+    shared library is shipped, so nothing clashes with libjpeg62-turbo-bin.
+
+ -- FlickOS 中文定制版 <flashmicro@users.noreply.github.com>  Thu, 24 Dec 2026 11:20:00 +0800
+
+libjpeg8 (3.2.2+abi8) trixie; urgency=medium
+
+  * Initial packaging from https://github.com/libjpeg-turbo/libjpeg-turbo.
+  * Upstream: IJG, BSD-3-Clause and zlib licences, see debian/copyright.
+
+ -- FlickOS 中文定制版 <flashmicro@users.noreply.github.com>  Thu, 24 Dec 2026 11:10:00 +0800

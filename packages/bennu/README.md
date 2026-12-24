@@ -38,18 +38,18 @@ dpkg-shlibdeps: error: cannot find library libjpeg.so.8 needed by
 dh_shlibdeps: error: Aborting due to earlier error
 ```
 
-当前处理：`debian/rules` 里 `dh_shlibdeps -X/usr/lib/bennu` 跳过这三个私有助手，
-`Depends` 只按两个主程序的实际链接生成（libasound2t64、libglib2.0-0t64、libacl1、
-libc6、libgcc-s1）。代价是**走 decoder 的图片/视频缩略预览会退化**，其它功能（浏览、
-标签页、双栏、文本/Markdown/压缩包/PDF 预览、网络位置、批量重命名等）不受影响。
-
-想彻底修好有两条路，都要单独验证：把 decoder 去掉，或在 CI 里从源码编译 Bennu
-（trixie 的 rustc + crates.io，链接 Debian 自己的 libjpeg62-turbo）。
+2.3.3 起的处理：
+- `debian/rules` 里 `dh_shlibdeps -X/usr/lib/bennu` 跳过这三个私有助手（构建容器里没有那两个库
+  文件可查，`dpkg-shlibdeps` 会直接失败）；两个主程序的依赖仍由 `dh_shlibdeps` 自动生成
+  （libasound2t64、libglib2.0-0t64、libacl1、libc6、libgcc-s1）。
+- 助手的两个库**手写进 `Depends`**：`libjpeg8`（本仓库 `packages/libjpeg8` 用 libjpeg-turbo
+  源码加 `-DWITH_JPEG8=1` 编出 Debian 没有的 `libjpeg.so.8`）与 `libdav1d7`（trixie 源内有）。
+- 结果：`bennu-decoder` 能正常加载，**图片/视频缩略图恢复**，不再是退化状态。
 
 ## 与上游的差异（只有这两点）
 
-1. `Depends` 按两个主程序的实际链接库生成，`/usr/lib/bennu/bennu-decoder` 因
-   Ubuntu 专有的 `libjpeg.so.8` 被排除在 shlibdeps 之外（见上）；
+1. `Depends` 由 shlibdeps（两个主程序）+ 手写两项（`libjpeg8`、`libdav1d7`，给
+   `/usr/lib/bennu/bennu-decoder` 用，见上）；
 2. `bennu-search.service`（索引后台守护，自限 640 MB）**装了但不给新账号开机自启**，
    遵循 FlickOS「不替用户跑后台」的惯例。想用全文索引：`systemctl --user enable
    --now bennu-search.service`。没启用时，当前目录搜索会退化为本地扫描（上游行为）。

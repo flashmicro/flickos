@@ -36,7 +36,7 @@ jobs:
             git ca-certificates wget live-build apt-utils bzip2 file xz-utils dpkg-dev debhelper build-essential \
             devscripts reprepro rsync openssh-client openssl \
             qemu-system-x86 qemu-utils ovmf xorriso python3 python3-pil python3-gi libglib2.0-dev-bin \
-            meson pkgconf gettext \
+            meson pkgconf gettext cmake \
             libgtk-3-dev sassc libglib2.0-bin \
             libgtk-layer-shell-dev libjson-c-dev libwayland-dev wayland-protocols \
             libgnutls28-dev libaml-dev libdrm-dev libgbm-dev libpixman-1-dev \
@@ -101,7 +101,7 @@ jobs:
         with:
           generate_release_notes: true
           body: |
-            ## FlickOS v2.3.2 简体中文增强版
+            ## FlickOS v2.3.3 简体中文增强版
 
             基于上游 FlickOS 2.3（Debian 13 trixie + labwc）的轻量级 Wayland 桌面，预制简体中文：
             中文界面、Noto CJK 字体、fcitx5 + Rime（luna_pinyin_simp）输入法，开箱即用。
@@ -112,15 +112,21 @@ jobs:
             - **Bennu 文件管理器 0.6.1**：Rust + Iced、Wayland 原生，多栏/标签/双栏浏览，
               免解压预览（文本、Markdown、压缩包、PDF、Office、图片、音视频），
               SMB / WebDAV / SFTP 网络位置。默认文件管理器仍是 Thunar，可在「设置 → 默认程序」切换。
+              本版补上 **libjpeg8**（用 libjpeg-turbo 源码加 `-DWITH_JPEG8=1` 编出 Debian 没有的
+              `libjpeg.so.8`），Bennu 的缩略图助手 `bennu-decoder` 现在能正常加载，
+              图片/视频缩略图不再退化。
             - **ncdu 2.9.1**：磁盘占用分析，上游官方静态构建（Zig 版，静态链接零依赖），
               比 Debian 源内的 1.22 快。
+            - **ZIPLYN 1.0.9 图形界面（`ziplyn`）**：纯 Rust + 自绘 CPU 界面，零 WebView / 零 GTK，
+              支持 ZIP / 7z / RAR5 / TAR.* / ISO / DEB / RPM / CAB / CPIO / XAR，免解压预览、
+              包内 grep、跨格式 diff。上游发布的 Linux 包要 glibc 2.43（Debian 13 只有 2.41，
+              装上也起不来），所以本 ISO 用的是我们在 Debian 13 容器里从源码重编的版本。
             - **ziplark 1.0.9**：ZIPLYN 的命令行（`ziplark` + `ziplark-mcp`），免解压预览、
-              包内 grep、跨成员 diff、哈希校验。GUI 版要 glibc 2.43，Debian 13 只有 2.41，
-              所以这里只带命令行。
+              包内 grep、跨成员 diff、哈希校验。
             - **fd-find**：快速文件名检索，命令名 `fdfind`。
 
             ### 下载
-            直接下载下方资产 **FlickOS-64bit-v2.3.2-zhcn.iso**（约 1.5 GiB），无需 SourceForge。
+            直接下载下方资产 **FlickOS-64bit-v2.3.3-zhcn.iso**（约 1.5 GiB），无需 SourceForge。
 
             校验：`sha256sum -c SHA256SUMS`
             下载前想核对软件版本？看下方 **flickos-amd64.packages**（完整包清单，含每个包的精确版本）。
@@ -128,7 +134,7 @@ jobs:
             ### 主要软件版本（本 ISO 内实际安装）
             Debian 13 trixie · labwc · Calamares · fcitx5 + librime（luna_pinyin_simp）·
             Noto CJK · Firefox ESR · LibreOffice · QEMU · arch-install-scripts（arch-chroot 修系统）·
-            Bennu 0.6.1 · ncdu 2.9.1 · ziplark 1.0.9 · fd-find。
+            Bennu 0.6.1 · ncdu 2.9.1 · ZIPLYN 1.0.9（GUI + CLI）· fd-find。
             精确版本见下方 flickos-amd64.packages 或仓库 README「版本一览」。
 
             ### 中文输入

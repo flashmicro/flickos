@@ -77,23 +77,26 @@
 | 中文字体 | Noto CJK |
 | 浏览器 | Firefox ESR |
 | 固件 | 完整保留（含 non-free-firmware） |
-| 增强版工具（本分支） | Bennu 0.6.1、ncdu 2.9.1、ziplark 1.0.9、fd-find（见下节） |
+| 增强版工具（本分支） | Bennu 0.6.1、ncdu 2.9.1、ZIPLYN 1.0.9（GUI + CLI）、fd-find（见下节） |
 
 > 完整清单（`flickos-amd64.packages`）作为 release 资产上传，可下载前逐项核对。
 
-## 增强版新增（`增强版` 分支，版本号 2.3.2）
+## 增强版新增（`增强版` 分支，版本号 2.3.3）
 
-在 2.3 中文版基础上多装三个东西，其余包与上游一致：
+在 2.3 中文版基础上多装这几样东西，其余包与上游一致：
 
 | 软件 | 版本来源 | 说明 |
 |---|---|---|
 | **Bennu** 文件管理器 | `packages/bennu` 重打包上游 v0.6.1 | Rust + Iced，Wayland 原生，多栏浏览 / 标签 / 双栏、免解压预览（文本、Markdown、压缩包、PDF、Office、图片、音视频）、网盘 SMB/WebDAV/SFTP、自带 FileChooser portal。安装后约 82 MB，菜单「系统 → 文件管理器」 |
 | **ncdu** | `packages/ncdu` 重打包上游静态二进制 2.9.1 | 磁盘占用分析，Zig 版（比源内 1.22 快、占内存少），静态链接零依赖；官网静态包最高就是 2.9.1，2.9.2 只有源码 |
-| **ziplark**（ZIPLYN CLI） | `packages/ziplark` 重打包上游 1.0.9 | 免解压预览、包内 grep、跨成员 diff、哈希校验；另带 `ziplark-mcp`。GUI 版要 glibc 2.43，Debian 13 是 2.41，跑不起来，所以只带命令行 |
+| **ZIPLYN** 图形界面 | `packages/ziplyn` 重打包**我们自己编的** 1.0.9 deb | 纯 Rust + 自绘 CPU 界面，零 WebView / 零 GTK，ZIP/7z/RAR5/TAR.*/ISO/DEB/RPM/CAB/CPIO/XAR，免解压预览、包内 grep、跨格式 diff。上游二进制要 glibc 2.43，这里是在 Debian 13 容器里从源码重编的 2.41 版本，单独工作流构建，不拖慢 ISO |
+| **ziplark**（ZIPLYN CLI） | `packages/ziplark` 重打包上游 1.0.9 | 免解压预览、包内 grep、跨成员 diff、哈希校验；另带 `ziplark-mcp` |
+| **libjpeg8** | `packages/libjpeg8` 用 libjpeg-turbo 3.2.2 源码编 `-DWITH_JPEG8=1` | Debian 13 只有 `libjpeg.so.62`，这个包补出 `libjpeg.so.8`（与 libjpeg62-turbo 并存，不替换）。Bennu 的 `bennu-decoder` 靠它才能加载，图片/视频缩略图因此恢复 |
 | **fd-find** | Debian 13 源内 | 命令名是 `fdfind`（`fd` 与 fdutils 冲突），要 `fd` 自己加别名 |
 
-- 三者的包名都在 `config/package-lists/enhanced.list.chroot`，`0010-sanity` 钩子里也登记了，缺包会在构建早期报错。
-- **Bennu 的已知限制**：缩略图解码助手 `bennu-decoder` 链接 Ubuntu 的 `libjpeg.so.8`，Debian 13 没有这个 soname，所以走它的图片/视频缩略预览会退化；浏览、标签页/双栏、文本·Markdown·压缩包·PDF 预览、网络位置等不受影响。详见 [`packages/bennu/README.md`](packages/bennu/README.md)。
+- 这些包名都在 `config/package-lists/enhanced.list.chroot`，`0010-sanity` 钩子里也登记了，缺包会在构建早期报错。
+- **Bennu 的缩略图**：解码助手 `bennu-decoder` 链接 `libjpeg.so.8` + `libdav1d.so.7`，Debian 13 缺前者。2.3.3 起由 `packages/libjpeg8` 补上（libjpeg-turbo 源码 + `-DWITH_JPEG8=1`），依赖里显式写了 `libjpeg8, libdav1d7`，图片/视频缩略图可用。详见 [`packages/bennu/README.md`](packages/bennu/README.md)。
+- **ZIPLYN GUI 与 ISO 解耦**：GUI 由 `.github/workflows/ziplyn-gui.yml` 单独编译（推 `ziplyn-v<版本>` tag 触发），成品 deb 挂在 release 里；ISO 构建只按固定 URL + SHA-256 下载重打包（与 bennu/ncdu/ziplark 同一套模式）。所以升级 ZIPLYN 只需跑一次 GUI 工作流，不必等 ISO 重建。
 - Bennu 与 ncdu 都不在 Debian 源，各自在 `packages/bennu`、`packages/ncdu` 里打成 deb；上游二进制/静态包**在构建时下载**（GitHub Actions 的 runner 上跑，不占本机流量），校验和固定，取到一次缓存在 `packages/.cache/`。细节见两份 README。
 - 默认文件管理器仍是 Thunar（FlickOS 原有，压缩包右键菜单等集成都在它上面）；要用 Bennu 当默认，在「设置 → 默认程序」里把「文件夹」改成 Bennu。
 

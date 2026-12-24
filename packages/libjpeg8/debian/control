@@ -1,0 +1,25 @@
+Source: libjpeg8
+Section: libs
+Priority: optional
+Maintainer: FlickOS 中文定制版 <flashmicro@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), cmake
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: libjpeg8
+Architecture: amd64
+Multi-Arch: same
+Depends: ${shlibs:Depends},
+         ${misc:Depends}
+Description: JPEG library built with the pre-turbo libjpeg 8 ABI (libjpeg.so.8)
+ Debian 13 ships libjpeg-turbo with SONAME libjpeg.so.62 (package
+ libjpeg62-turbo). Ubuntu meanwhile built libjpeg-turbo against the old libjpeg
+ 8 ABI and named the package libjpeg-turbo8, providing libjpeg.so.8 — a name
+ Debian has never had, which is why programs compiled on Ubuntu fail to start
+ on Debian with "libjpeg.so.8: cannot open shared object file".
+ .
+ This package is libjpeg-turbo's own sources configured with -DWITH_JPEG8=1,
+ which restores the libjpeg.so.8 SONAME and the pre-turbo 8 ABI, installed
+ next to libjpeg.so.62 rather than replacing it. FlickOS 增强版 uses it so
+ Bennu's private decoder helper (bennu-decoder, which links libjpeg.so.8 and
+ libdav1d.so.7) can run and produce image/video thumbnails.

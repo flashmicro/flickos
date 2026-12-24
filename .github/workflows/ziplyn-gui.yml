@@ -1,0 +1,121 @@
+name: ZIPLYN GUI (deb)
+
+# 单独编译 ZIPLYN 的图形界面，不占 ISO 构建时间。
+#
+# 为什么不放进 iso.yml：ZIPLYN 是 Rust 项目，冷编译要几分钟到十几分钟，而且
+# 只有出 GUI 新版本时才需要重编。这里编一次、发成 release 资产
+# （tag：ziplyn-v<版本>），ISO 侧的 packages/ziplyn 只是按固定 URL + SHA-256
+# 把它下载回来重打包 —— 和 bennu、ncdu、ziplark 同一套模式。
+#
+# 为什么在 debian:trixie 容器里编：上游的 Linux 构建跑在 ubuntu-latest 上，
+# 编出来的二进制要 GLIBC_2.43，而 FlickOS（Debian 13）是 2.41，装上去也起不来
+# （"version `GLIBC_2.43' not found"）。在 trixie 容器里编，用的就是 2.41 的
+# glibc，二进制自然能在镜像里跑。
+#
+# 触发方式
+#   * 推 tag ziplyn-v1.0.9        —— 编 1.0.9 并发 release（推荐）
+#   * Actions 页面手动 run        —— 需要该工作流已在默认分支上
+# tag 触发不受分支限制，所以「增强版」分支上直接打 tag 就能跑。
+
+on:
+  push:
+    tags: ['ziplyn-v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "ZIPLYN 版本号（例如 1.0.9，不带 v）"
+        required: true
+        default: "1.0.9"
+
+permissions:
+  contents: write   # 打 release 需要
+
+jobs:
+  build:
+    name: build ziplyn-desktop deb (trixie)
+    runs-on: ubuntu-latest
+    container:
+      image: debian:trixie
+    steps:
+      - name: 解析版本
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            tag="ziplyn-v${{ github.event.inputs.version }}"
+          else
+            tag="${GITHUB_REF_NAME}"
+          fi
+          ver="${tag#ziplyn-v}"
+          [[ "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::版本号应为 x.y.z，得到 $ver"; exit 1; }
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+          echo "ZIPLYN $ver (tag $tag)"
+
+      - name: 安装构建依赖
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            git ca-certificates curl wget python3 dpkg-dev build-essential pkg-config \
+            libfontconfig1-dev libdbus-1-dev libxkbcommon-dev libx11-dev libwayland-dev
+
+      - name: 取 ZIPLYN 源码
+        uses: actions/checkout@v4
+        with:
+          repository: Astral-Yang/ziplyn
+          ref: v${{ steps.meta.outputs.version }}
+          path: ziplyn
+
+      - name: 安装 Rust（stable，需 ≥1.89）
+        run: |
+          curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - name: 编译 ziplyn-desktop
+        working-directory: ziplyn
+        env:
+          ZIPLYN_RELEASE_VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          rustc --version
+          cargo build --release --locked -p ziplyn-desktop
+
+      - name: 记录二进制要求的 glibc（便于核对）
+        working-directory: ziplyn
+        run: |
+          objdump -T target/release/ziplyn | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -3
+          objdump -p target/release/ziplyn | grep NEEDED
+
+      - name: 打成 deb（上游自带脚本）
+        working-directory: ziplyn
+        run: |
+          bash packaging/linux/package-deb.sh \
+            target/release/ziplyn "${{ steps.meta.outputs.version }}" dist
+          (cd dist && sha256sum *.deb > SHA256SUMS)
+          cat dist/SHA256SUMS
+
+      - name: 上传产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: ziplyn-gui-deb
+          path: |
+            ziplyn/dist/*.deb
+            ziplyn/dist/SHA256SUMS
+          if-no-files-found: error
+
+      - name: 发 release（仅 tag 触发）
+        if: startsWith(github.ref, 'refs/tags/ziplyn-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: ZIPLYN GUI ${{ steps.meta.outputs.version }}（Debian 13 构建）
+          body: |
+            ZIPLYN（`ziplyn` 图形界面）${{ steps.meta.outputs.version }}，在 Debian 13 (trixie) 容器里编译。
+
+            - 与上游 release 的区别：glibc 基线是 2.41（上游 Ubuntu 构建要 2.43，在 FlickOS 上起不来）
+            - 资产：`ziplyn_${{ steps.meta.outputs.version }}_amd64.deb` + `SHA256SUMS`
+            - 用途：ISO 构建时由 `packages/ziplyn` 按固定 URL 与 SHA-256 下载重打包；也可直接 `dpkg -i` 装到 Debian 13 系桌面
+          files: |
+            ziplyn/dist/*.deb
+            ziplyn/dist/SHA256SUMS
+          fail_on_unmatched_files: true
