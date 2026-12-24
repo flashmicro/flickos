@@ -1,0 +1,18 @@
+ziplark (1.0.9+flickos1) trixie; urgency=medium
+
+  * Repackage ZIPLYN's Linux command line release 1.0.9 (SHA-256 pinned in
+    debian/rules): ziplark and ziplark-mcp.
+  * Chosen over the GUI: ZIPLYN's GUI build requires GLIBC_2.43 and Debian 13
+    ships glibc 2.41, so it does not load on FlickOS; the CLI needs 2.34.
+  * Note: both binaries report their own version as 1.0.5 at runtime while the
+    release they come from is v1.0.9 — upstream's versioning, not a packaging
+    mistake.
+
+ -- FlickOS 中文定制版 <flashmicro@users.noreply.github.com>  Thu, 24 Dec 2026 11:10:00 +0800
+
+ziplark (1.0.9) trixie; urgency=medium
+
+  * Initial packaging from https://github.com/Astral-Yang/ziplyn releases.
+  * Upstream: MIT, Copyright (c) 2026 doaipm.
+
+ -- FlickOS 中文定制版 <flashmicro@users.noreply.github.com>  Thu, 24 Dec 2026 11:05:00 +0800

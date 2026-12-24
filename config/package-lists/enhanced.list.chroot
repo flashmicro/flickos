@@ -11,9 +11,13 @@
 #   编译不现实；官网静态包正好是“下载即用”。官网静态二进制最高就是 2.9.1，
 #   2.9.2 只有源码。这里仍按名字列 ncdu，让 apt 选到本地 2.9.1（版本号高于 1.22）。
 #
+# ziplark：ZIPLYN 的命令行（GUI 版要 glibc 2.43，trixie 只有 2.41 跑不起来；CLI 只要
+#   2.34）。由 packages/ziplark 重打包上游 binary release，含 ziplark 与 ziplark-mcp。
+#
 # bennu：不在 Debian 源，由 packages/bennu 构建成本地 deb，build.sh 会把它放进
 #   config/packages.chroot，构建时一起装进镜像；这里列出是为了让
 #   0010-sanity.hook.chroot 在缺包时两分钟内失败，而不是等到开机。
 fd-find
 ncdu
 bennu
+ziplark

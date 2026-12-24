@@ -77,11 +77,11 @@
 | 中文字体 | Noto CJK |
 | 浏览器 | Firefox ESR |
 | 固件 | 完整保留（含 non-free-firmware） |
-| 增强版工具（本分支） | Bennu 0.6.1、fd-find、ncdu 2.9.1（见下节） |
+| 增强版工具（本分支） | Bennu 0.6.1、ncdu 2.9.1、ziplark 1.0.9、fd-find（见下节） |
 
 > 完整清单（`flickos-amd64.packages`）作为 release 资产上传，可下载前逐项核对。
 
-## 增强版新增（`增强版` 分支，版本号 2.3.1）
+## 增强版新增（`增强版` 分支，版本号 2.3.2）
 
 在 2.3 中文版基础上多装三个东西，其余包与上游一致：
 
@@ -89,6 +89,7 @@
 |---|---|---|
 | **Bennu** 文件管理器 | `packages/bennu` 重打包上游 v0.6.1 | Rust + Iced，Wayland 原生，多栏浏览 / 标签 / 双栏、免解压预览（文本、Markdown、压缩包、PDF、Office、图片、音视频）、网盘 SMB/WebDAV/SFTP、自带 FileChooser portal。安装后约 82 MB，菜单「系统 → 文件管理器」 |
 | **ncdu** | `packages/ncdu` 重打包上游静态二进制 2.9.1 | 磁盘占用分析，Zig 版（比源内 1.22 快、占内存少），静态链接零依赖；官网静态包最高就是 2.9.1，2.9.2 只有源码 |
+| **ziplark**（ZIPLYN CLI） | `packages/ziplark` 重打包上游 1.0.9 | 免解压预览、包内 grep、跨成员 diff、哈希校验；另带 `ziplark-mcp`。GUI 版要 glibc 2.43，Debian 13 是 2.41，跑不起来，所以只带命令行 |
 | **fd-find** | Debian 13 源内 | 命令名是 `fdfind`（`fd` 与 fdutils 冲突），要 `fd` 自己加别名 |
 
 - 三者的包名都在 `config/package-lists/enhanced.list.chroot`，`0010-sanity` 钩子里也登记了，缺包会在构建早期报错。

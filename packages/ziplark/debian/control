@@ -1,0 +1,31 @@
+Source: ziplark
+Section: utils
+Priority: optional
+Maintainer: FlickOS 中文定制版 <flashmicro@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: ziplark
+Architecture: amd64
+# From the two binaries' own linking (dh_shlibdeps): liblzma5, libbz2-1.0,
+# libstdc++6, libgcc-s1, libc6. Highest GLIBC version required is 2.34, so the
+# Debian 13 build (glibc 2.41) is comfortable — unlike ZIPLYN's GUI build,
+# which needs 2.43 and cannot run here at all.
+Depends: ${shlibs:Depends},
+         ${misc:Depends}
+# Upstream's own note: RAR extraction uses UnRAR. Debian's unrar-free covers
+# most archives; libarchive-style formats need nothing.
+Recommends: unrar-free
+Description: ZIPLYN's command line: archive preview, search, diff and checksums
+ ziplark is the command line side of ZIPLYN (the Rust archive tool with a
+ Windows/macOS/Linux GUI): list and preview the contents of an archive without
+ extracting it (text, PNG/JPEG/WebP, hex), grep inside it, diff two members,
+ and check hashes — the same engine the GUI uses.
+ .
+ The package also installs ziplark-mcp, the same functionality as a Model
+ Context Protocol server for AI clients (read-only by default).
+ .
+ This is the binary release from the ZIPLYN project, repackaged; see README.md
+ in this directory for the pinned checksum and why the GUI cannot be used on
+ FlickOS 2.3.1 (its build requires glibc 2.43, Debian 13 has 2.41).

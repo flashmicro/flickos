@@ -101,23 +101,26 @@ jobs:
         with:
           generate_release_notes: true
           body: |
-            ## FlickOS v2.3.1 简体中文增强版
+            ## FlickOS v2.3.2 简体中文增强版
 
             基于上游 FlickOS 2.3（Debian 13 trixie + labwc）的轻量级 Wayland 桌面，预制简体中文：
             中文界面、Noto CJK 字体、fcitx5 + Rime（luna_pinyin_simp）输入法，开箱即用。
             2.3 带来新壁纸/字体、自带登录与锁屏、面板媒体控制与天气、三套桌面布局、
             「从 Windows 迁移」工具等，底层仍是 Debian 13 trixie。
 
-            ### 2.3.1 增强版新增
+            ### 增强版新增
             - **Bennu 文件管理器 0.6.1**：Rust + Iced、Wayland 原生，多栏/标签/双栏浏览，
               免解压预览（文本、Markdown、压缩包、PDF、Office、图片、音视频），
               SMB / WebDAV / SFTP 网络位置。默认文件管理器仍是 Thunar，可在「设置 → 默认程序」切换。
             - **ncdu 2.9.1**：磁盘占用分析，上游官方静态构建（Zig 版，静态链接零依赖），
               比 Debian 源内的 1.22 快。
+            - **ziplark 1.0.9**：ZIPLYN 的命令行（`ziplark` + `ziplark-mcp`），免解压预览、
+              包内 grep、跨成员 diff、哈希校验。GUI 版要 glibc 2.43，Debian 13 只有 2.41，
+              所以这里只带命令行。
             - **fd-find**：快速文件名检索，命令名 `fdfind`。
 
             ### 下载
-            直接下载下方资产 **FlickOS-64bit-v2.3.1-zhcn.iso**（约 1.5 GiB），无需 SourceForge。
+            直接下载下方资产 **FlickOS-64bit-v2.3.2-zhcn.iso**（约 1.5 GiB），无需 SourceForge。
 
             校验：`sha256sum -c SHA256SUMS`
             下载前想核对软件版本？看下方 **flickos-amd64.packages**（完整包清单，含每个包的精确版本）。
@@ -125,7 +128,7 @@ jobs:
             ### 主要软件版本（本 ISO 内实际安装）
             Debian 13 trixie · labwc · Calamares · fcitx5 + librime（luna_pinyin_simp）·
             Noto CJK · Firefox ESR · LibreOffice · QEMU · arch-install-scripts（arch-chroot 修系统）·
-            Bennu 0.6.1 · ncdu 2.9.1 · fd-find。
+            Bennu 0.6.1 · ncdu 2.9.1 · ziplark 1.0.9 · fd-find。
             精确版本见下方 flickos-amd64.packages 或仓库 README「版本一览」。
 
             ### 中文输入
