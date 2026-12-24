@@ -32,8 +32,13 @@ jobs:
       - name: 安装构建工具
         run: |
           apt-get update
+          # glib/alsa/acl 是 bennu 那两个二进制实际链接的运行库：dpkg-shlibdeps 要在
+          # 容器里找到库文件才能把依赖名算出来，否则直接报
+          # "cannot find library libgio-2.0.so.0 needed by .../usr/bin/bennu"。
+          # ISO 的工作流里这些库本来就装了（libgtk-3-dev 带进来的），这里精简安装。
           apt-get install -y --no-install-recommends \
-            git ca-certificates wget curl dpkg-dev debhelper build-essential cmake
+            git ca-certificates wget curl dpkg-dev debhelper build-essential cmake \
+            libglib2.0-0t64 libasound2t64 libacl1 libgcc-s1
 
       - uses: actions/checkout@v4
 
