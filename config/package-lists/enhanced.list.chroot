@@ -1,0 +1,20 @@
+# FlickOS 增强版：文件检索、磁盘占用与文件管理器
+#
+# --apt-recommends false，所以这里逐条显式列出。
+#
+# fd-find：Debian 里的包名是 fd-find，装出来的命令叫 fdfind（/usr/bin/fdfind）,
+#   因为 fd 会和 fdutils 的 /usr/bin/fd 冲突。想直接敲 fd，自己加个别名即可：
+#   echo "alias fd=fdfind" >> ~/.bashrc
+#
+# ncdu：Debian 13 trixie 源里是 1.22（源码核对 sources.debian.org，1.22-1 是最新
+#   的一版）。上游 author 2026 年 3 月去世后分成两条线：官方 2.x 用 Zig 写（现
+#   2.9.2，dev.yorhel.nl），社区维护的 1.x 分支到 1.24.1。想在镜像里带 2.9.2 /
+#   1.24.1 就得自己编译（2.x 要 zig 工具链，trixie 没有），不属于「apt 里加一行」
+#   的范围，所以这里先按源内 1.22 装。要升级再说一声，走 packages/ 里单独打包。
+#
+# bennu：不在 Debian 源，由 packages/bennu 构建成本地 deb，build.sh 会把它放进
+#   config/packages.chroot，构建时一起装进镜像；这里列出是为了让
+#   0010-sanity.hook.chroot 在缺包时两分钟内失败，而不是等到开机。
+fd-find
+ncdu
+bennu

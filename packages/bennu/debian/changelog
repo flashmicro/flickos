@@ -1,0 +1,18 @@
+bennu (0.6.1+flickos1) trixie; urgency=medium
+
+  * Repackage upstream's prebuilt 0.6.1 x86_64 release (SHA-256 pinned in
+    debian/rules) so FlickOS 增强版 ships Bennu with dependencies that match
+    Debian 13: upstream's own .deb depends on libjpeg-turbo8, which Debian
+    does not have, and neither binary links libjpeg.
+  * The background indexing daemon (bennu-search.service) is installed but
+    not enabled for new accounts; FlickOS runs nothing in the background it
+    did not ask for.
+
+ -- FlickOS 中文定制版 <flashmicro@users.noreply.github.com>  Thu, 24 Dec 2026 10:30:00 +0800
+
+bennu (0.6.1) trixie; urgency=medium
+
+  * Initial packaging from https://github.com/nsjsv/Bennu releases.
+  * Upstream: GPL-3.0-or-later, Copyright (c) nsjsv.
+
+ -- FlickOS 中文定制版 <flashmicro@users.noreply.github.com>  Thu, 24 Dec 2026 10:00:00 +0800

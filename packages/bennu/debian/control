@@ -1,0 +1,44 @@
+Source: bennu
+Section: utils
+Priority: optional
+Maintainer: FlickOS 中文定制版 <flashmicro@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: bennu
+Architecture: amd64
+# Upstream ships binaries only (Rust/Iced), so ${shlibs:Depends} comes from
+# dh_shlibdeps reading them: libasound2t64, libglib2.0-0t64, libacl1, libc6,
+# libgcc-s1. Upstream's own .deb also names libjpeg-turbo8, an Ubuntu-only
+# name that does not exist in Debian 13 — and neither binary links libjpeg —
+# so installing their .deb on FlickOS fails on a dependency that is not real.
+# wl-clipboard and xdg-utils are the two helpers Bennu runs as programs
+# (clipboard, "open with").
+Depends: wl-clipboard,
+         xdg-utils,
+         ${shlibs:Depends},
+         ${misc:Depends}
+# The --apt-recommends false image installs none of these; they are what the
+# previewers and the storage/network locations light up with on an installed
+# system (udisks2 and gvfs are already there through flickos-desktop).
+Recommends: udisks2,
+            gvfs-backends,
+            poppler-utils,
+            ffmpegthumbnailer,
+            7zip,
+            git,
+            libsecret-tools,
+            libreoffice-writer
+Description: Multi-column file manager with previews (prebuilt binaries)
+ Bennu is a Linux desktop file manager: multi-column and list browsing, tabs
+ and split panes, background file operations, an optional indexed search
+ service, and in-place previews of text, Markdown, archives, PDF, Office
+ documents, images, audio and video. It follows the desktop it runs on (GTK
+ bookmarks, UDisks2 devices, SMB / WebDAV / SFTP locations, themes, default
+ apps) and provides a FileChooser portal implementation of its own.
+ .
+ This package repacks upstream's prebuilt x86_64 release rather than building
+ the Rust sources: see README.md in this directory for why, the pinned
+ checksum and the one packaging choice that differs from upstream (the
+ background search daemon is installed but not enabled for new users).

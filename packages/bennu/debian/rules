@@ -1,0 +1,62 @@
+#!/usr/bin/make -f
+# Bennu, repackaged from upstream's prebuilt release tarball.
+#
+# Why repack instead of build from source: the sources need the Rust crates
+# registry at build time, and the release tarball is byte-identical to what
+# their .deb ships (same file set, checked), so a cargo build inside the
+# live-build chroot would only add a network dependency and 20 minutes.
+#
+# Why not ship upstream's .deb as it is: its Depends names libjpeg-turbo8, an
+# Ubuntu-only package that Debian 13 does not have, so apt refuses to install
+# it even though neither binary links libjpeg (objdump -p: libasound, libgio,
+# libgobject, libglib, libacl, libgcc_s, libm, libc). Repacking here gives the
+# image a package whose Depends match what the binaries actually need.
+#
+# Upstream publishes SHA256SUMS with each release; the checksum below is from
+# v0.6.1 and must be updated together with BENNU_VERSION.
+
+export DH_VERBOSE = 1
+
+BENNU_VERSION  = 0.6.1
+BENNU_TARBALL  = bennu-$(BENNU_VERSION)-x86_64.tar.xz
+BENNU_SHA256   = a0bfd1b5ce8915c1f640c05b728b2103e8e1a41cbefb98bb3fe15f31632d7441
+BENNU_URL      = https://github.com/nsjsv/Bennu/releases/download/v$(BENNU_VERSION)/$(BENNU_TARBALL)
+
+# packages/build.sh wipes packages/.build on every run, so the ~17 MB tarball
+# is cached next to it and only downloaded when the checksum it is filed under
+# changes. .gitignore keeps the cache out of the repository.
+BENNU_CACHE    = $(CURDIR)/../.cache
+
+%:
+	dh $@
+
+# Nothing to configure, compile or test: the tarball holds the finished tree.
+override_dh_auto_configure override_dh_auto_build override_dh_auto_test:
+	@echo "bennu: prebuilt binaries, nothing to build"
+
+$(BENNU_CACHE)/$(BENNU_TARBALL):
+	mkdir -p $(BENNU_CACHE)
+	curl -fsSL --retry 3 --retry-delay 2 -o $@.part $(BENNU_URL)
+	echo "$(BENNU_SHA256)  $@.part" | sha256sum -c -
+	mv $@.part $@
+
+# Installs straight into the binary package: there is no upstream build system
+# for dh_install to copy out of.
+override_dh_auto_install: $(BENNU_CACHE)/$(BENNU_TARBALL)
+	rm -rf debian/bennu
+	mkdir -p debian/bennu
+	tar -xf $< -C debian/bennu --strip-components=1
+
+# Nothing else stages a -dbgsym package into the image and the apt repository
+# (packages/build.sh installs every .deb it produces), and the binaries are
+# already stripped by upstream. FlickOS's other binary packages do the same.
+override_dh_strip:
+	dh_strip --no-automatic-dbgsym
+
+# bennu-search.service is the indexing daemon: it caps itself at 640 MB, and
+# FlickOS runs nothing in the background for a new account that it did not ask
+# for. Installed, so Bennu's Settings can start it, but not enabled at login;
+# without it, a search in the current directory falls back to a local scan
+# (upstream's own behaviour when the service is unavailable).
+override_dh_installsystemduser:
+	dh_installsystemduser --no-enable

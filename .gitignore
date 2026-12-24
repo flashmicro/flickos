@@ -24,6 +24,8 @@ config/hooks/live/
 config/hooks/normal/[1-9][0-9][0-9][0-9]-*.hook.chroot
 build.log
 packages/.build/
+# Downloaded upstream tarballs (packages/bennu/debian/rules), kept between builds.
+packages/.cache/
 SHA256SUMS
 .test-vm/
 boot-test/

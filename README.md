@@ -77,8 +77,23 @@
 | 中文字体 | Noto CJK |
 | 浏览器 | Firefox ESR |
 | 固件 | 完整保留（含 non-free-firmware） |
+| 增强版工具（本分支） | Bennu 0.6.1、fd-find、ncdu 1.22（见下节） |
 
 > 完整清单（`flickos-amd64.packages`）作为 release 资产上传，可下载前逐项核对。
+
+## 增强版新增（`增强版` 分支）
+
+在 2.3 中文版基础上多装三个东西，其余包与上游一致：
+
+| 软件 | 版本来源 | 说明 |
+|---|---|---|
+| **Bennu** 文件管理器 | `packages/bennu` 重打包上游 v0.6.1 | Rust + Iced，Wayland 原生，多栏浏览 / 标签 / 双栏、免解压预览（文本、Markdown、压缩包、PDF、Office、图片、音视频）、网盘 SMB/WebDAV/SFTP、自带 FileChooser portal。安装后约 82 MB，菜单「系统 → 文件管理器」 |
+| **fd-find** | Debian 13 源内 | 命令名是 `fdfind`（`fd` 与 fdutils 冲突），要 `fd` 自己加别名 |
+| **ncdu** | Debian 13 源内 1.22 | 磁盘占用分析；上游 2.x 用 Zig 重写（2.9.2），trixie 不带 zig，所以镜像里是 1.22，要 2.9.2 得单独打包 |
+
+- 三者的包名都在 `config/package-lists/enhanced.list.chroot`，`0010-sanity` 钩子里也登记了，缺包会在构建早期报错。
+- Bennu 为什么重打包、校验和怎么升版本、为什么不直接装上游 .deb：见 [`packages/bennu/README.md`](packages/bennu/README.md)。
+- 默认文件管理器仍是 Thunar（FlickOS 原有，压缩包右键菜单等集成都在它上面）；要用 Bennu 当默认，在「设置 → 默认程序」里把「文件夹」改成 Bennu。
 
 ---
 

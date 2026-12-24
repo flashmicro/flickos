@@ -1,0 +1,38 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Bennu
+Source: https://github.com/nsjsv/Bennu
+
+Files: *
+Copyright: 2026 nsjsv <bugmojang@gmail.com>
+License: GPL-3.0-or-later
+ This program is free software: you can redistribute it and/or modify it
+ under the terms of the GNU General Public License as published by the Free
+ Software Foundation, either version 3 of the License, or (at your option)
+ any later version.
+ .
+ This program is distributed in the hope that it will be useful, but WITHOUT
+ ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ more details.
+ .
+ On Debian systems the full text of the GNU General Public License version 3
+ is in /usr/share/common-licenses/GPL-3. The license texts upstream ships
+ next to the binary are installed in /usr/share/licenses/bennu/.
+
+Files: /usr/share/licenses/bennu/LICENSE-lucide.md
+Copyright: Lucide contributors
+License: ISC
+
+Files: /usr/share/licenses/bennu/LICENSE-material-icon-theme.md
+Copyright: Material icon theme contributors
+License: MIT
+
+Files: debian/*
+Copyright: 2026 FlickOS 中文定制版
+License: GPL-3.0-or-later
+ Same license as upstream.
+
+Comment:
+ The Debian packaging here installs upstream's prebuilt release unmodified;
+ only debian/control's Depends, the changelog and the service enablement
+ differ. No source changes, so no patch series.

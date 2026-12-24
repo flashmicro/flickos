@@ -17,7 +17,8 @@ flickos-greeter flickos-shortcuts flickos-control flickos-menu flickos-welcome
 flickos-phone flickos-screenshot flickos-countme brightness-udev flickos-software
 btrfs-progs flickos-recovery flickos-lock flickos-media flickos-weather file
 flickos-switch rtkit fonts-inter-variable flickos-cursor flickos-theme flickos-kits
-flickos-hooks unzip zip 7zip"
+flickos-hooks unzip zip 7zip
+fd-find ncdu bennu"
 
 missing=""
 for pkg in $REQUIRED; do
